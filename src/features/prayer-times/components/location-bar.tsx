@@ -1,7 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDown01Icon,
-  Calendar03Icon,
   Gps01Icon,
   Location01Icon,
   Moon02Icon,
