@@ -44,6 +44,27 @@ export type TranslationDict = {
     standard: string
     hanafi: string
   }
+  settings: string
+  settingsTitle: string
+  settingsDescription: string
+  calculationMethod: string
+  filterMethodsPlaceholder: string
+  asrSchool: string
+  timezoneLabel: string
+  localTimeLabel: string
+  monthlyCalendar: string
+  monthlyCalendarDescription: string
+  previousMonth: string
+  nextMonth: string
+  today: string
+  dateColumn: string
+  hijriColumn: string
+  calendarError: string
+  nightTimes: string
+  imsak: string
+  midnight: string
+  lastThird: string
+  localTimeBadge: string
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -91,6 +112,28 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       standard: "Standard (Shafi / Maliki / Hanbali)",
       hanafi: "Hanafi",
     },
+    settings: "Settings",
+    settingsTitle: "Prayer Settings",
+    settingsDescription:
+      "Choose your calculation method and Asr juristic school.",
+    calculationMethod: "Calculation method",
+    filterMethodsPlaceholder: "Filter methods...",
+    asrSchool: "Asr school",
+    timezoneLabel: "Timezone",
+    localTimeLabel: "City time",
+    monthlyCalendar: "Monthly calendar",
+    monthlyCalendarDescription: "Daily prayer schedule for the selected month.",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    today: "Today",
+    dateColumn: "Date",
+    hijriColumn: "Hijri",
+    calendarError: "Failed to load monthly calendar.",
+    nightTimes: "Night times",
+    imsak: "Imsak",
+    midnight: "Midnight",
+    lastThird: "Last third (Qiyam)",
+    localTimeBadge: "Local time",
   },
   ar: {
     appName: "الأذان",
@@ -136,6 +179,27 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       standard: "الجمهور (الشافعي / المالكي / الحنبلي)",
       hanafi: "الحنفي",
     },
+    settings: "الإعدادات",
+    settingsTitle: "إعدادات الصلاة",
+    settingsDescription: "اختر طريقة الحساب والمذهب الفقهي لصلاة العصر.",
+    calculationMethod: "طريقة الحساب",
+    filterMethodsPlaceholder: "تصفية الطرق...",
+    asrSchool: "مذهب العصر",
+    timezoneLabel: "المنطقة الزمنية",
+    localTimeLabel: "توقيت المدينة",
+    monthlyCalendar: "التقويم الشهري",
+    monthlyCalendarDescription: "مواقيت الصلاة اليومية للشهر المحدد.",
+    previousMonth: "الشهر السابق",
+    nextMonth: "الشهر التالي",
+    today: "اليوم",
+    dateColumn: "التاريخ",
+    hijriColumn: "الهجري",
+    calendarError: "تعذر تحميل التقويم الشهري.",
+    nightTimes: "أوقات الليل",
+    imsak: "الإمساك",
+    midnight: "منتصف الليل",
+    lastThird: "الثلث الأخير (القيام)",
+    localTimeBadge: "التوقيت المحلي",
   },
 }
 

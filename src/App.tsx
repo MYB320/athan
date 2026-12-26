@@ -9,10 +9,13 @@ import {
   CityManagerDialog,
   getSavedLocationLabel,
 } from "@/features/prayer-times/components/city-manager-dialog"
+import { ExtraTimesCard } from "@/features/prayer-times/components/extra-times-card"
 import { LocationBar } from "@/features/prayer-times/components/location-bar"
+import { MonthlyCalendarDialog } from "@/features/prayer-times/components/monthly-calendar-dialog"
 import { NextPrayerCard } from "@/features/prayer-times/components/next-prayer-card"
 import { PrayerList } from "@/features/prayer-times/components/prayer-list"
 import { PrayerTimesSkeleton } from "@/features/prayer-times/components/prayer-times-skeleton"
+import { SettingsDialog } from "@/features/prayer-times/components/settings-dialog"
 import { useGeolocation } from "@/hooks/use-geolocation"
 import { useLocationName } from "@/hooks/use-location-name"
 import { useNow } from "@/hooks/use-now"
@@ -23,7 +26,9 @@ import {
   formatApiDate,
   formatGregorianDate,
   formatHijriDate,
+  formatZonedClock,
   getCurrentPrayerPhase,
+  getDeviceTimeZone,
   getNextPrayer,
 } from "@/lib/prayer-time"
 import { cn } from "@/lib/utils"
@@ -34,6 +39,8 @@ export function App() {
   const dateKey = formatApiDate(now)
   const { language, t } = useLanguage()
   const [citiesOpen, setCitiesOpen] = useState(false)
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const didAutoLocateRef = useRef(false)
 
   const {
@@ -63,14 +70,32 @@ export function App() {
       dateKey,
     })
 
-  const nextPrayer = data ? getNextPrayer(data.timings, now) : null
-  const currentPhase = data ? getCurrentPrayerPhase(data.timings, now) : "Isha"
+  const activeTimezone = data?.meta.timezone
+  const deviceTimezone = getDeviceTimeZone()
+  const showCityLocalTime = Boolean(
+    activeTimezone && deviceTimezone && activeTimezone !== deviceTimezone
+  )
+  const cityLocalTime =
+    showCityLocalTime && activeTimezone
+      ? formatZonedClock(now, activeTimezone, settings.timeFormat, {
+          am: t.am,
+          pm: t.pm,
+        })
+      : undefined
+
+  const nextPrayer = data
+    ? getNextPrayer(data.timings, now, activeTimezone)
+    : null
+  const currentPhase = data
+    ? getCurrentPrayerPhase(data.timings, now, activeTimezone)
+    : "Isha"
   const hijriLabel = data
     ? formatHijriDate(data.date, language, t.hijriEra)
     : undefined
   const gregorianLabel = data
-    ? formatGregorianDate(data.date, now, language)
+    ? formatGregorianDate(data.date, now, language, activeTimezone)
     : undefined
+  const holidays = data?.date.hijri.holidays?.filter(Boolean)
 
   const activeLocationLabel = getSavedLocationLabel(
     activeLocation,
@@ -152,6 +177,8 @@ export function App() {
           timeFormat={settings.timeFormat}
           isLocating={isLocating}
           onOpenCities={() => setCitiesOpen(true)}
+          onOpenCalendar={() => setCalendarOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
           onUseCurrentLocation={() => void handleUseCurrentLocation()}
           onToggleTimeFormat={handleToggleTimeFormat}
         />
@@ -200,10 +227,18 @@ export function App() {
               timeFormat={settings.timeFormat}
               gregorianDate={gregorianLabel}
               hijriDate={hijriLabel}
+              holidays={holidays}
+              cityLocalTime={cityLocalTime}
+              timezone={activeTimezone}
+              onOpenCalendar={() => setCalendarOpen(true)}
             />
             <PrayerList
               timings={data.timings}
               nextPrayerName={nextPrayer.name}
+              timeFormat={settings.timeFormat}
+            />
+            <ExtraTimesCard
+              timings={data.timings}
               timeFormat={settings.timeFormat}
             />
           </div>
@@ -221,6 +256,30 @@ export function App() {
         onAddCity={(city) => addSavedLocation(city, true)}
         onRemoveLocation={removeSavedLocation}
         onUseCurrentLocation={() => handleUseCurrentLocation()}
+      />
+
+      <MonthlyCalendarDialog
+        open={calendarOpen}
+        onOpenChange={setCalendarOpen}
+        location={activeLocation.location}
+        locationLabel={activeLocationLabel}
+        method={settings.method}
+        school={settings.school}
+        timeFormat={settings.timeFormat}
+        timezone={activeTimezone}
+        now={now}
+      />
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        method={settings.method}
+        school={settings.school}
+        timeFormat={settings.timeFormat}
+        timezone={activeTimezone}
+        now={now}
+        onChangeMethod={(method) => updateSettings({ method })}
+        onChangeSchool={(school) => updateSettings({ school })}
       />
     </AppShell>
   )

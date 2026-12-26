@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { fetchPrayerTimes } from "@/api/aladhan"
+import { formatApiDate } from "@/lib/prayer-time"
 import type {
   AsrSchool,
   CalculationMethodId,
@@ -60,6 +61,32 @@ export function usePrayerTimes(options: UsePrayerTimesOptions) {
       date: targetDate,
       signal: controller.signal,
     })
+      .then((initialData) => {
+        if (controller.signal.aborted) {
+          return initialData
+        }
+
+        const zonedDateKey = formatApiDate(
+          new Date(),
+          initialData.meta.timezone
+        )
+        if (zonedDateKey === dateKey) {
+          return initialData
+        }
+
+        const [zDay, zMonth, zYear] = zonedDateKey.split("-").map(Number)
+        if (!zDay || !zMonth || !zYear) {
+          return initialData
+        }
+
+        return fetchPrayerTimes({
+          location,
+          method,
+          school,
+          date: new Date(zYear, zMonth - 1, zDay),
+          signal: controller.signal,
+        })
+      })
       .then((data) => {
         if (controller.signal.aborted) {
           return

@@ -1,5 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Calendar03Icon, Clock01Icon } from "@hugeicons/core-free-icons"
+import {
+  Calendar03Icon,
+  Clock01Icon,
+  SparklesIcon,
+} from "@hugeicons/core-free-icons"
 
 import { PRAYER_LABELS } from "@/constants/prayer"
 import { PRAYER_ICONS } from "@/features/prayer-times/prayer-icons"
@@ -12,6 +16,10 @@ type NextPrayerCardProps = {
   timeFormat: TimeFormat
   hijriDate?: string
   gregorianDate?: string
+  holidays?: string[]
+  cityLocalTime?: string
+  timezone?: string
+  onOpenCalendar?: () => void
 }
 
 export function NextPrayerCard({
@@ -19,6 +27,10 @@ export function NextPrayerCard({
   timeFormat,
   hijriDate,
   gregorianDate,
+  holidays,
+  cityLocalTime,
+  timezone,
+  onOpenCalendar,
 }: NextPrayerCardProps) {
   const { language, t } = useLanguage()
   const label = PRAYER_LABELS[nextPrayer.name]
@@ -26,6 +38,7 @@ export function NextPrayerCard({
   const primaryLabel = language === "ar" ? label.ar : label.en
   const secondaryLabel = language === "ar" ? label.en : label.ar
   const secondaryDir = language === "ar" ? "ltr" : "rtl"
+  const dateText = [gregorianDate, hijriDate].filter(Boolean).join(" · ")
 
   return (
     <section
@@ -33,22 +46,67 @@ export function NextPrayerCard({
       className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-card/80 p-4 text-card-foreground shadow-sm backdrop-blur-md sm:gap-3 sm:p-6"
     >
       <div className="flex flex-col gap-1.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span className="inline-flex items-center gap-1.5 font-medium text-primary sm:font-normal sm:text-muted-foreground">
-          <HugeiconsIcon icon={Clock01Icon} className="size-3.5 text-primary" />
-          <span>
-            {t.nextPrayer}
-            {nextPrayer.isTomorrow ? ` ${t.tomorrow}` : ""}
-          </span>
-        </span>
-        {gregorianDate || hijriDate ? (
-          <span className="inline-flex items-center gap-1.5">
-            <HugeiconsIcon icon={Calendar03Icon} className="size-3.5 shrink-0" />
-            <span className="truncate">
-              {[gregorianDate, hijriDate].filter(Boolean).join(" · ")}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-medium text-primary sm:font-normal sm:text-muted-foreground">
+            <HugeiconsIcon
+              icon={Clock01Icon}
+              className="size-3.5 text-primary"
+            />
+            <span>
+              {t.nextPrayer}
+              {nextPrayer.isTomorrow ? ` ${t.tomorrow}` : ""}
             </span>
           </span>
+          {cityLocalTime ? (
+            <span
+              title={timezone}
+              className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5 text-[11px] text-muted-foreground"
+            >
+              <span>{t.localTimeBadge}:</span>
+              <span className="font-mono tabular-nums" dir="ltr">
+                {cityLocalTime}
+              </span>
+            </span>
+          ) : null}
+        </div>
+        {dateText ? (
+          onOpenCalendar ? (
+            <button
+              type="button"
+              onClick={onOpenCalendar}
+              className="inline-flex items-center gap-1.5 rounded-md text-start transition-colors hover:text-foreground"
+            >
+              <HugeiconsIcon
+                icon={Calendar03Icon}
+                className="size-3.5 shrink-0"
+              />
+              <span className="truncate">{dateText}</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <HugeiconsIcon
+                icon={Calendar03Icon}
+                className="size-3.5 shrink-0"
+              />
+              <span className="truncate">{dateText}</span>
+            </span>
+          )
         ) : null}
       </div>
+
+      {holidays && holidays.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {holidays.map((holiday) => (
+            <span
+              key={holiday}
+              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary"
+            >
+              <HugeiconsIcon icon={SparklesIcon} className="size-3 shrink-0" />
+              <span>{holiday}</span>
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="flex items-center gap-3">

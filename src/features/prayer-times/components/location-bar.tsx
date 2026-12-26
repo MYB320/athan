@@ -1,11 +1,13 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDown01Icon,
+  Calendar03Icon,
   Clock01Icon,
   Gps01Icon,
   Location01Icon,
   Moon02Icon,
   Mosque01Icon,
+  Settings01Icon,
   Sun02Icon,
   TranslationIcon,
 } from "@hugeicons/core-free-icons"
@@ -22,6 +24,8 @@ type LocationBarProps = {
   timeFormat: TimeFormat
   isLocating: boolean
   onOpenCities: () => void
+  onOpenCalendar: () => void
+  onOpenSettings: () => void
   onUseCurrentLocation: () => void
   onToggleTimeFormat: () => void
 }
@@ -33,6 +37,8 @@ export function LocationBar({
   timeFormat,
   isLocating,
   onOpenCities,
+  onOpenCalendar,
+  onOpenSettings,
   onUseCurrentLocation,
   onToggleTimeFormat,
 }: LocationBarProps) {
@@ -128,28 +134,52 @@ export function LocationBar({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onOpenCities}
-        className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/70 px-3 py-2 text-start text-sm transition-colors active:bg-muted sm:hidden"
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <HugeiconsIcon
-            icon={isGps ? Gps01Icon : Location01Icon}
-            className="size-4 shrink-0 text-primary"
-          />
-          <span
-            key={isResolvingName ? "resolving" : locationLabel}
-            className="animate-fade-in truncate font-medium"
-          >
-            {isResolvingName ? t.resolvingLocation : locationLabel}
+      <div className="flex w-full items-center gap-1.5 sm:hidden">
+        <button
+          type="button"
+          onClick={onOpenCities}
+          className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/70 px-3 py-2 text-start text-sm transition-colors active:bg-muted"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <HugeiconsIcon
+              icon={isGps ? Gps01Icon : Location01Icon}
+              className="size-4 shrink-0 text-primary"
+            />
+            <span
+              key={isResolvingName ? "resolving" : locationLabel}
+              className="animate-fade-in truncate font-medium"
+            >
+              {isResolvingName ? t.resolvingLocation : locationLabel}
+            </span>
           </span>
-        </span>
-        <HugeiconsIcon
-          icon={ArrowDown01Icon}
-          className="size-4 shrink-0 text-muted-foreground"
-        />
-      </button>
+          <HugeiconsIcon
+            icon={ArrowDown01Icon}
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+        </button>
+
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10 shrink-0 rounded-xl bg-card/70"
+          onClick={onOpenCalendar}
+          aria-label={t.monthlyCalendar}
+          title={t.monthlyCalendar}
+        >
+          <HugeiconsIcon icon={Calendar03Icon} />
+        </Button>
+
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10 shrink-0 rounded-xl bg-card/70"
+          onClick={onOpenSettings}
+          aria-label={t.settings}
+          title={t.settings}
+        >
+          <HugeiconsIcon icon={Settings01Icon} />
+        </Button>
+      </div>
 
       <div className="hidden shrink-0 items-center gap-1 sm:flex">
         <Button
@@ -161,6 +191,24 @@ export function LocationBar({
           title={isLocating ? t.locating : t.useCurrentLocation}
         >
           <HugeiconsIcon icon={Gps01Icon} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpenCalendar}
+          aria-label={t.monthlyCalendar}
+          title={t.monthlyCalendar}
+        >
+          <HugeiconsIcon icon={Calendar03Icon} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpenSettings}
+          aria-label={t.settings}
+          title={t.settings}
+        >
+          <HugeiconsIcon icon={Settings01Icon} />
         </Button>
         <Button variant="ghost" size="sm" onClick={onToggleTimeFormat}>
           <HugeiconsIcon icon={Clock01Icon} data-icon="inline-start" />
