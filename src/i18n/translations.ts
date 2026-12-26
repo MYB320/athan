@@ -53,7 +53,6 @@ export type TranslationDict = {
   timeFormat: string
   timezoneLabel: string
   localTimeLabel: string
-  calendar: string
   monthlyCalendar: string
   monthlyCalendarDescription: string
   previousMonth: string
@@ -124,7 +123,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     timeFormat: "Time format",
     timezoneLabel: "Timezone",
     localTimeLabel: "City time",
-    calendar: "Calendar",
     monthlyCalendar: "Monthly calendar",
     monthlyCalendarDescription: "Daily prayer schedule for the selected month.",
     previousMonth: "Previous month",
@@ -193,7 +191,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     timeFormat: "تنسيق الوقت",
     timezoneLabel: "المنطقة الزمنية",
     localTimeLabel: "توقيت المدينة",
-    calendar: "التقويم",
     monthlyCalendar: "التقويم الشهري",
     monthlyCalendarDescription: "مواقيت الصلاة اليومية للشهر المحدد.",
     previousMonth: "الشهر السابق",

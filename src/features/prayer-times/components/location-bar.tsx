@@ -20,7 +20,6 @@ type LocationBarProps = {
   isResolvingName: boolean
   isLocating: boolean
   onOpenCities: () => void
-  onOpenCalendar: () => void
   onOpenSettings: () => void
   onUseCurrentLocation: () => void
 }
@@ -31,7 +30,6 @@ export function LocationBar({
   isResolvingName,
   isLocating,
   onOpenCities,
-  onOpenCalendar,
   onOpenSettings,
   onUseCurrentLocation,
 }: LocationBarProps) {

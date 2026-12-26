@@ -170,7 +170,6 @@ export function App() {
           isResolvingName={isResolving}
           isLocating={isLocating}
           onOpenCities={() => setCitiesOpen(true)}
-          onOpenCalendar={() => setCalendarOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           onUseCurrentLocation={() => void handleUseCurrentLocation()}
         />
