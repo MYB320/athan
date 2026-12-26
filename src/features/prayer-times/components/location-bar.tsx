@@ -98,16 +98,6 @@ export function LocationBar({
 
         <div className="flex shrink-0 items-center gap-1 sm:hidden">
           <Button
-            variant="outline"
-            size="sm"
-            className="h-9 rounded-xl bg-card/70 px-2.5"
-            onClick={onOpenCalendar}
-            aria-label={t.monthlyCalendar}
-          >
-            <HugeiconsIcon icon={Calendar03Icon} data-icon="inline-start" />
-            <span>{t.calendar}</span>
-          </Button>
-          <Button
             variant="ghost"
             size="sm"
             className="h-9 px-2.5"
@@ -179,16 +169,6 @@ export function LocationBar({
       </div>
 
       <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-        <Button
-          variant="outline"
-          size="sm"
-          className="bg-card/70"
-          onClick={onOpenCalendar}
-          aria-label={t.monthlyCalendar}
-        >
-          <HugeiconsIcon icon={Calendar03Icon} data-icon="inline-start" />
-          <span>{t.calendar}</span>
-        </Button>
         <Button
           variant="ghost"
           size="sm"
