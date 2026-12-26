@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useLanguage } from "@/i18n/language-provider"
 import { cn } from "@/lib/utils"
 import type { SavedLocation } from "@/types/prayer"
@@ -221,9 +222,26 @@ export function CityManagerDialog({
         {trimmedQuery.length >= 2 ? (
           <div className="flex flex-col gap-1.5">
             {isSearching ? (
-              <p className="px-2 py-3 text-center text-xs text-muted-foreground">
-                {t.searching}
-              </p>
+              <div
+                role="status"
+                aria-busy="true"
+                aria-label={t.searching}
+                className="divide-y divide-border overflow-hidden rounded-xl border border-border"
+              >
+                <span className="sr-only">{t.searching}</span>
+                {[0, 1, 2].map((index) => (
+                  <div
+                    key={index}
+                    className="flex min-h-12 items-center justify-between gap-3 px-3.5 py-2.5"
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <Skeleton className="h-3.5 w-32 rounded-md" />
+                      <Skeleton className="h-3 w-20 rounded-md" />
+                    </div>
+                    <Skeleton className="size-4 shrink-0 rounded-full" />
+                  </div>
+                ))}
+              </div>
             ) : searchError ? (
               <p className="px-2 py-3 text-center text-xs text-destructive">
                 {searchError}

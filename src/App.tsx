@@ -12,6 +12,7 @@ import {
 import { LocationBar } from "@/features/prayer-times/components/location-bar"
 import { NextPrayerCard } from "@/features/prayer-times/components/next-prayer-card"
 import { PrayerList } from "@/features/prayer-times/components/prayer-list"
+import { PrayerTimesSkeleton } from "@/features/prayer-times/components/prayer-times-skeleton"
 import { useGeolocation } from "@/hooks/use-geolocation"
 import { useLocationName } from "@/hooks/use-location-name"
 import { useNow } from "@/hooks/use-now"
@@ -167,9 +168,7 @@ export function App() {
       ) : null}
 
       {isLoading ? (
-        <div className="animate-fade-in rounded-2xl border border-border/70 bg-card/80 p-5 text-sm text-muted-foreground backdrop-blur-md sm:p-6">
-          {t.loading}
-        </div>
+        <PrayerTimesSkeleton />
       ) : error ? (
         <div
           role="alert"
