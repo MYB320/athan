@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useRef, useState } from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { AlertCircleIcon, RefreshIcon } from "@hugeicons/core-free-icons"
+
+import { reverseGeocode } from "@/api/geocoding"
+import { AppShell } from "@/components/layout/app-shell"
+import { Button } from "@/components/ui/button"
+import {
+  CityManagerDialog,
+  getSavedLocationLabel,
+} from "@/features/prayer-times/components/city-manager-dialog"
+import { LocationBar } from "@/features/prayer-times/components/location-bar"
+import { NextPrayerCard } from "@/features/prayer-times/components/next-prayer-card"
+import { PrayerList } from "@/features/prayer-times/components/prayer-list"
+import { useGeolocation } from "@/hooks/use-geolocation"
+import { useLocationName } from "@/hooks/use-location-name"
+import { useNow } from "@/hooks/use-now"
+import { usePrayerSettings } from "@/hooks/use-prayer-settings"
+import { usePrayerTimes } from "@/hooks/use-prayer-times"
+import { useLanguage } from "@/i18n/language-provider"
+import {
+  formatApiDate,
+  formatGregorianDate,
+  formatHijriDate,
+  getCurrentPrayerPhase,
+  getNextPrayer,
+} from "@/lib/prayer-time"
+import type { SavedLocation } from "@/types/prayer"
+
+export function App() {
+  const now = useNow()
+  const dateKey = formatApiDate(now)
+  const { language, t } = useLanguage()
+  const [citiesOpen, setCitiesOpen] = useState(false)
+  const didAutoLocateRef = useRef(false)
+
+  const {
+    settings,
+    activeLocation,
+    isFirstVisit,
+    updateSettings,
+    selectLocation,
+    addSavedLocation,
+    removeSavedLocation,
+    updateSavedLocationLabel,
+  } = usePrayerSettings()
+
+  const { isLocating, error: geoError, requestPosition } = useGeolocation()
+
+  const { isResolving } = useLocationName({
+    location: activeLocation,
+    language,
+    onResolved: updateSavedLocationLabel,
+  })
+
+  const { data, error, isLoading, refetch } = usePrayerTimes({
+    location: activeLocation.location,
+    method: settings.method,
+    school: settings.school,
+    dateKey,
+  })
+
+  const nextPrayer = data ? getNextPrayer(data.timings, now) : null
+  const currentPhase = data ? getCurrentPrayerPhase(data.timings, now) : "Isha"
+  const hijriLabel = data
+    ? formatHijriDate(data.date, language, t.hijriEra)
+    : undefined
+  const gregorianLabel = data
+    ? formatGregorianDate(data.date, now, language)
+    : undefined
+
+  const activeLocationLabel = getSavedLocationLabel(
+    activeLocation,
+    language,
+    t.currentLocation
+  )
+
+  const handleUseCurrentLocation = useCallback(
+    async ({ silent = false }: { silent?: boolean } = {}): Promise<boolean> => {
+      const coords = await requestPosition({ silent })
+      if (!coords) {
+        return false
+      }
+
+      const baseEntry: SavedLocation = {
+        id: "gps-current",
+        name: t.currentLocation,
+        isGps: true,
+        location: {
+          type: "coordinates",
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          label: t.currentLocation,
+        },
+      }
+
+      addSavedLocation(baseEntry, true)
+
+      try {
+        const resolved = await reverseGeocode(
+          coords.latitude,
+          coords.longitude,
+          language
+        )
+        updateSavedLocationLabel(
+          baseEntry.id,
+          language,
+          resolved.label,
+          resolved.name,
+          resolved.country
+        )
+      } catch {
+        // Keep fallback label; useLocationName can retry when language changes.
+      }
+
+      return true
+    },
+    [
+      addSavedLocation,
+      language,
+      requestPosition,
+      t.currentLocation,
+      updateSavedLocationLabel,
+    ]
+  )
+
+  useEffect(() => {
+    if (!isFirstVisit || didAutoLocateRef.current) {
+      return
+    }
+    didAutoLocateRef.current = true
+    void handleUseCurrentLocation({ silent: true })
+  }, [handleUseCurrentLocation, isFirstVisit])
+
+  function handleToggleTimeFormat() {
+    updateSettings({
+      timeFormat: settings.timeFormat === "12h" ? "24h" : "12h",
+    })
+  }
+
+  return (
+    <AppShell
+      phase={currentPhase}
+      header={
+        <LocationBar
+          locationLabel={activeLocationLabel}
+          isGps={Boolean(activeLocation.isGps)}
+          isResolvingName={isResolving}
+          timeFormat={settings.timeFormat}
+          isLocating={isLocating}
+          onOpenCities={() => setCitiesOpen(true)}
+          onUseCurrentLocation={() => void handleUseCurrentLocation()}
+          onToggleTimeFormat={handleToggleTimeFormat}
+        />
+      }
+    >
+      {geoError && !citiesOpen ? (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <HugeiconsIcon icon={AlertCircleIcon} className="size-4 shrink-0" />
+          <span>{geoError}</span>
+        </div>
+      ) : null}
+
+      {isLoading ? (
+        <div className="rounded-2xl border border-border/70 bg-card/80 p-5 text-sm text-muted-foreground backdrop-blur-md sm:p-6">
+          {t.loading}
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive sm:p-6"
+        >
+          <p className="flex items-center gap-2">
+            <HugeiconsIcon icon={AlertCircleIcon} className="size-4 shrink-0" />
+            <span>{error}</span>
+          </p>
+          <Button variant="outline" size="sm" onClick={refetch}>
+            <HugeiconsIcon icon={RefreshIcon} data-icon="inline-start" />
+            <span>{t.retry}</span>
+          </Button>
+        </div>
+      ) : data && nextPrayer ? (
+        <>
+          <NextPrayerCard
+            nextPrayer={nextPrayer}
+            timeFormat={settings.timeFormat}
+            gregorianDate={gregorianLabel}
+            hijriDate={hijriLabel}
+          />
+          <PrayerList
+            timings={data.timings}
+            nextPrayerName={nextPrayer.name}
+            timeFormat={settings.timeFormat}
+          />
+        </>
+      ) : null}
+
+      <CityManagerDialog
+        open={citiesOpen}
+        onOpenChange={setCitiesOpen}
+        savedLocations={settings.savedLocations}
+        activeLocationId={activeLocation.id}
+        isLocating={isLocating}
+        geoError={geoError}
+        onSelectLocation={selectLocation}
+        onAddCity={(city) => addSavedLocation(city, true)}
+        onRemoveLocation={removeSavedLocation}
+        onUseCurrentLocation={() => handleUseCurrentLocation()}
+      />
+    </AppShell>
+  )
+}
+
+export default App
