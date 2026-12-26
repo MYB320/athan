@@ -104,11 +104,7 @@ export function LocationBar({
             onClick={onOpenCalendar}
             aria-label={t.monthlyCalendar}
           >
-            <HugeiconsIcon
-              icon={Calendar03Icon}
-              data-icon="inline-start"
-              className="text-primary"
-            />
+            <HugeiconsIcon icon={Calendar03Icon} data-icon="inline-start" />
             <span>{t.calendar}</span>
           </Button>
           <Button
@@ -190,11 +186,7 @@ export function LocationBar({
           onClick={onOpenCalendar}
           aria-label={t.monthlyCalendar}
         >
-          <HugeiconsIcon
-            icon={Calendar03Icon}
-            data-icon="inline-start"
-            className="text-primary"
-          />
+          <HugeiconsIcon icon={Calendar03Icon} data-icon="inline-start" />
           <span>{t.calendar}</span>
         </Button>
         <Button
