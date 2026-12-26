@@ -190,7 +190,7 @@ export function CityManagerDialog({
           <div className="relative">
             <HugeiconsIcon
               icon={Search01Icon}
-              className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               value={query}
