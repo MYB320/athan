@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -17,11 +18,13 @@ import {
 } from "@/i18n/translations"
 
 const LANGUAGE_STORAGE_KEY = "athan-language"
+const LANGUAGE_FADE_OUT_MS = 150
 
 type LanguageContextValue = {
   language: Language
   dir: Direction
   isRtl: boolean
+  isTransitioning: boolean
   t: TranslationDict
   setLanguage: (language: Language) => void
   toggleLanguage: () => void
@@ -33,6 +36,13 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(
 
 function isLanguage(value: string | null): value is Language {
   return value === "en" || value === "ar"
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
 }
 
 function readStoredLanguage(defaultLanguage: Language): Language {
@@ -48,6 +58,14 @@ function readStoredLanguage(defaultLanguage: Language): Language {
   return defaultLanguage
 }
 
+function persistLanguage(next: Language) {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next)
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
 type LanguageProviderProps = {
   children: ReactNode
   defaultLanguage?: Language
@@ -60,30 +78,62 @@ export function LanguageProvider({
   const [language, setLanguageState] = useState<Language>(() =>
     readStoredLanguage(defaultLanguage)
   )
+  const [isTransitioning, setIsTransitioning] = useState(false)
+  const transitionTimerRef = useRef<number | null>(null)
+  const languageRef = useRef<Language>(language)
+
+  useEffect(() => {
+    languageRef.current = language
+  }, [language])
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current)
+      }
+    }
+  }, [])
 
   const dir = getDirection(language)
   const t = TRANSLATIONS[language]
 
-  const setLanguage = useCallback((next: Language) => {
-    setLanguageState(next)
-    try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next)
-    } catch {
-      // Ignore storage access errors.
+  const switchLanguageWithFade = useCallback((next: Language) => {
+    if (next === languageRef.current) {
+      return
     }
+
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current)
+      transitionTimerRef.current = null
+    }
+
+    if (prefersReducedMotion()) {
+      setLanguageState(next)
+      persistLanguage(next)
+      setIsTransitioning(false)
+      return
+    }
+
+    setIsTransitioning(true)
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null
+      setLanguageState(next)
+      persistLanguage(next)
+      setIsTransitioning(false)
+    }, LANGUAGE_FADE_OUT_MS)
   }, [])
 
+  const setLanguage = useCallback(
+    (next: Language) => {
+      switchLanguageWithFade(next)
+    },
+    [switchLanguageWithFade]
+  )
+
   const toggleLanguage = useCallback(() => {
-    setLanguageState((current) => {
-      const next: Language = current === "en" ? "ar" : "en"
-      try {
-        window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next)
-      } catch {
-        // Ignore storage access errors.
-      }
-      return next
-    })
-  }, [])
+    const next: Language = languageRef.current === "en" ? "ar" : "en"
+    switchLanguageWithFade(next)
+  }, [switchLanguageWithFade])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -115,11 +165,12 @@ export function LanguageProvider({
       language,
       dir,
       isRtl: dir === "rtl",
+      isTransitioning,
       t,
       setLanguage,
       toggleLanguage,
     }),
-    [dir, language, setLanguage, t, toggleLanguage]
+    [dir, isTransitioning, language, setLanguage, t, toggleLanguage]
   )
 
   return (

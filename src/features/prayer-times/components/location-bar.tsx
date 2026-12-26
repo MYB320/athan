@@ -70,7 +70,10 @@ export function LocationBar({
                 icon={isGps ? Gps01Icon : Location01Icon}
                 className="size-3.5 shrink-0 text-primary"
               />
-              <span className="truncate">
+              <span
+                key={isResolvingName ? "resolving" : locationLabel}
+                className="animate-fade-in truncate"
+              >
                 {isResolvingName ? t.resolvingLocation : locationLabel}
               </span>
               <HugeiconsIcon
@@ -135,7 +138,10 @@ export function LocationBar({
             icon={isGps ? Gps01Icon : Location01Icon}
             className="size-4 shrink-0 text-primary"
           />
-          <span className="truncate font-medium">
+          <span
+            key={isResolvingName ? "resolving" : locationLabel}
+            className="animate-fade-in truncate font-medium"
+          >
             {isResolvingName ? t.resolvingLocation : locationLabel}
           </span>
         </span>

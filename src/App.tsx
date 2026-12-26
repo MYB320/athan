@@ -25,6 +25,7 @@ import {
   getCurrentPrayerPhase,
   getNextPrayer,
 } from "@/lib/prayer-time"
+import { cn } from "@/lib/utils"
 import type { SavedLocation } from "@/types/prayer"
 
 export function App() {
@@ -53,12 +54,13 @@ export function App() {
     onResolved: updateSavedLocationLabel,
   })
 
-  const { data, error, isLoading, refetch } = usePrayerTimes({
-    location: activeLocation.location,
-    method: settings.method,
-    school: settings.school,
-    dateKey,
-  })
+  const { data, dataKey, error, isLoading, isFetching, refetch } =
+    usePrayerTimes({
+      location: activeLocation.location,
+      method: settings.method,
+      school: settings.school,
+      dateKey,
+    })
 
   const nextPrayer = data ? getNextPrayer(data.timings, now) : null
   const currentPhase = data ? getCurrentPrayerPhase(data.timings, now) : "Isha"
@@ -165,13 +167,13 @@ export function App() {
       ) : null}
 
       {isLoading ? (
-        <div className="rounded-2xl border border-border/70 bg-card/80 p-5 text-sm text-muted-foreground backdrop-blur-md sm:p-6">
+        <div className="animate-fade-in rounded-2xl border border-border/70 bg-card/80 p-5 text-sm text-muted-foreground backdrop-blur-md sm:p-6">
           {t.loading}
         </div>
       ) : error ? (
         <div
           role="alert"
-          className="flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive sm:p-6"
+          className="animate-fade-in flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive sm:p-6"
         >
           <p className="flex items-center gap-2">
             <HugeiconsIcon icon={AlertCircleIcon} className="size-4 shrink-0" />
@@ -183,19 +185,30 @@ export function App() {
           </Button>
         </div>
       ) : data && nextPrayer ? (
-        <>
-          <NextPrayerCard
-            nextPrayer={nextPrayer}
-            timeFormat={settings.timeFormat}
-            gregorianDate={gregorianLabel}
-            hijriDate={hijriLabel}
-          />
-          <PrayerList
-            timings={data.timings}
-            nextPrayerName={nextPrayer.name}
-            timeFormat={settings.timeFormat}
-          />
-        </>
+        <div
+          aria-busy={isFetching}
+          className={cn(
+            "transition-opacity duration-200 ease-out motion-reduce:transition-none",
+            isFetching ? "opacity-40" : "opacity-100"
+          )}
+        >
+          <div
+            key={dataKey}
+            className="animate-content-in flex flex-col gap-4 sm:gap-6"
+          >
+            <NextPrayerCard
+              nextPrayer={nextPrayer}
+              timeFormat={settings.timeFormat}
+              gregorianDate={gregorianLabel}
+              hijriDate={hijriLabel}
+            />
+            <PrayerList
+              timings={data.timings}
+              nextPrayerName={nextPrayer.name}
+              timeFormat={settings.timeFormat}
+            />
+          </div>
+        </div>
       ) : null}
 
       <CityManagerDialog

@@ -99,9 +99,11 @@ export function usePrayerTimes(options: UsePrayerTimesOptions) {
   const isStale = state.key !== requestKey
 
   return {
-    data: isStale ? null : state.data,
+    data: state.data,
+    dataKey: state.key,
     error: isStale ? null : state.error,
-    isLoading: isStale ? true : state.isLoading,
+    isLoading: state.data === null && (isStale || state.isLoading),
+    isFetching: isStale || state.isLoading,
     refetch,
   }
 }
