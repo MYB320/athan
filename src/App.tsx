@@ -160,12 +160,6 @@ export function App() {
     void handleUseCurrentLocation({ silent: true })
   }, [handleUseCurrentLocation, isFirstVisit])
 
-  function handleToggleTimeFormat() {
-    updateSettings({
-      timeFormat: settings.timeFormat === "12h" ? "24h" : "12h",
-    })
-  }
-
   return (
     <AppShell
       phase={currentPhase}
@@ -174,13 +168,11 @@ export function App() {
           locationLabel={activeLocationLabel}
           isGps={Boolean(activeLocation.isGps)}
           isResolvingName={isResolving}
-          timeFormat={settings.timeFormat}
           isLocating={isLocating}
           onOpenCities={() => setCitiesOpen(true)}
           onOpenCalendar={() => setCalendarOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           onUseCurrentLocation={() => void handleUseCurrentLocation()}
-          onToggleTimeFormat={handleToggleTimeFormat}
         />
       }
     >
@@ -280,6 +272,7 @@ export function App() {
         now={now}
         onChangeMethod={(method) => updateSettings({ method })}
         onChangeSchool={(school) => updateSettings({ school })}
+        onChangeTimeFormat={(timeFormat) => updateSettings({ timeFormat })}
       />
     </AppShell>
   )

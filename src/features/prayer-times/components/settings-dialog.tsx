@@ -31,6 +31,7 @@ type SettingsDialogProps = {
   now: Date
   onChangeMethod: (method: CalculationMethodId) => void
   onChangeSchool: (school: AsrSchool) => void
+  onChangeTimeFormat: (timeFormat: TimeFormat) => void
 }
 
 export function SettingsDialog({
@@ -43,6 +44,7 @@ export function SettingsDialog({
   now,
   onChangeMethod,
   onChangeSchool,
+  onChangeTimeFormat,
 }: SettingsDialogProps) {
   const { t } = useLanguage()
   const [filter, setFilter] = useState("")
@@ -63,6 +65,43 @@ export function SettingsDialog({
           <DialogTitle>{t.settingsTitle}</DialogTitle>
           <DialogDescription>{t.settingsDescription}</DialogDescription>
         </DialogHeader>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t.timeFormat}
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(["12h", "24h"] as const).map((format) => {
+              const isSelected = timeFormat === format
+              const label = format === "12h" ? t.hour12 : t.hour24
+
+              return (
+                <Button
+                  key={format}
+                  type="button"
+                  variant={isSelected ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => onChangeTimeFormat(format)}
+                  className="h-9 justify-between gap-2 px-3 text-xs"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <HugeiconsIcon
+                      icon={Clock01Icon}
+                      className="size-3.5 shrink-0"
+                    />
+                    <span>{label}</span>
+                  </span>
+                  {isSelected ? (
+                    <HugeiconsIcon
+                      icon={Tick02Icon}
+                      className="size-3.5 shrink-0"
+                    />
+                  ) : null}
+                </Button>
+              )
+            })}
+          </div>
+        </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-muted-foreground">

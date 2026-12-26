@@ -74,11 +74,12 @@ export function NextPrayerCard({
             <button
               type="button"
               onClick={onOpenCalendar}
-              className="inline-flex items-center gap-1.5 rounded-md text-start transition-colors hover:text-foreground"
+              title={t.monthlyCalendar}
+              className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2.5 py-1 text-start text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
             >
               <HugeiconsIcon
                 icon={Calendar03Icon}
-                className="size-3.5 shrink-0"
+                className="size-3.5 shrink-0 text-primary"
               />
               <span className="truncate">{dateText}</span>
             </button>

@@ -50,8 +50,10 @@ export type TranslationDict = {
   calculationMethod: string
   filterMethodsPlaceholder: string
   asrSchool: string
+  timeFormat: string
   timezoneLabel: string
   localTimeLabel: string
+  calendar: string
   monthlyCalendar: string
   monthlyCalendarDescription: string
   previousMonth: string
@@ -115,12 +117,14 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     settings: "Settings",
     settingsTitle: "Prayer Settings",
     settingsDescription:
-      "Choose your calculation method and Asr juristic school.",
+      "Choose your time format, calculation method, and Asr juristic school.",
     calculationMethod: "Calculation method",
     filterMethodsPlaceholder: "Filter methods...",
     asrSchool: "Asr school",
+    timeFormat: "Time format",
     timezoneLabel: "Timezone",
     localTimeLabel: "City time",
+    calendar: "Calendar",
     monthlyCalendar: "Monthly calendar",
     monthlyCalendarDescription: "Daily prayer schedule for the selected month.",
     previousMonth: "Previous month",
@@ -181,12 +185,15 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     },
     settings: "الإعدادات",
     settingsTitle: "إعدادات الصلاة",
-    settingsDescription: "اختر طريقة الحساب والمذهب الفقهي لصلاة العصر.",
+    settingsDescription:
+      "اختر تنسيق الوقت وطريقة الحساب والمذهب الفقهي لصلاة العصر.",
     calculationMethod: "طريقة الحساب",
     filterMethodsPlaceholder: "تصفية الطرق...",
     asrSchool: "مذهب العصر",
+    timeFormat: "تنسيق الوقت",
     timezoneLabel: "المنطقة الزمنية",
     localTimeLabel: "توقيت المدينة",
+    calendar: "التقويم",
     monthlyCalendar: "التقويم الشهري",
     monthlyCalendarDescription: "مواقيت الصلاة اليومية للشهر المحدد.",
     previousMonth: "الشهر السابق",
